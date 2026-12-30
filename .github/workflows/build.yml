@@ -1,0 +1,28 @@
+name: Build PocketDesk GB
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get source
+        uses: actions/checkout@v4
+      - name: Install GBDK-2020
+        run: |
+          curl -L --fail -o gbdk.tar.gz https://github.com/gbdk-2020/gbdk-2020/releases/latest/download/gbdk-linux64.tar.gz
+          mkdir gbdk
+          tar -xzf gbdk.tar.gz -C gbdk
+          LCC="$(find "$PWD/gbdk" -type f -name lcc | head -n 1)"
+          test -n "$LCC"
+          echo "LCC=$LCC" >> "$GITHUB_ENV"
+      - name: Compile ROM
+        run: |
+          "$LCC" -o PocketDesk.gb main.c
+          test -s PocketDesk.gb
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketDesk-GB-ROM
+          path: PocketDesk.gb
